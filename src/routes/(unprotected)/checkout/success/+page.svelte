@@ -23,6 +23,7 @@
 	// UTILS
 	import { formatMoneyMinor } from '@/utils/formatters.js';
 	import { clearAttemptId } from '@/features/orders/utils/checkoutAttempt.js';
+	import { trackFacebookPixelEvent } from '@/components/ui/custom-components/facebook-pixel/facebookPixel';
 	import { resolvedDisplayName } from '@/shared/features/productVariants/utils/variantDisplayName.js';
 	import { formatPickupDate } from '@/shared/features/checkout/utils/formatPickupDate.js';
 	import { formatPickupTime } from '@/shared/features/checkout/utils/formatPickupTime.js';
@@ -66,6 +67,26 @@
 		// The checkout intent is complete: the next visit to /checkout starts a brand-new draft
 		// order instead of editing this one (`StripeSystemDesign.md` §5.3).
 		clearAttemptId();
+	});
+
+	// Meta Pixel `Purchase`: se dispara una vez por pedido, solo cuando el pago ya está confirmado.
+	// El id del pedido es el `eventID` de Meta, para evitar duplicados si después se suma la
+	// Conversions API. La marca en localStorage evita contar la misma venta al recargar la página.
+	$effect(() => {
+		// Sin Píxel (pruebas, bloqueador de anuncios): no hace nada ni marca el pedido como reportado.
+		if (!order || order.paymentPending || !window.fbq) return;
+		const key = `meta-purchase-${order._id}`;
+		try {
+			if (localStorage.getItem(key)) return;
+			localStorage.setItem(key, '1');
+		} catch {
+			// Almacenamiento bloqueado (modo privado): se reporta una vez en esta visita.
+		}
+		trackFacebookPixelEvent(
+			'Purchase',
+			{ value: order.amounts.totalMinor / 100, currency: order.currency.toUpperCase() },
+			{ eventID: order._id }
+		);
 	});
 
 	const money = (minor: number) =>
