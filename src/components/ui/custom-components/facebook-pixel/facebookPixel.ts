@@ -59,11 +59,22 @@ export function initFacebookPixel(pixelId: string): void {
 	fbq('init', pixelId);
 }
 
-/** Tracks a standard or custom Pixel event. No-ops when the Pixel is not initialized. */
-export function trackFacebookPixelEvent(event: string, params?: Record<string, unknown>): void {
+/**
+ * Tracks a standard or custom Pixel event. No-ops when the Pixel is not initialized.
+ *
+ * `options.eventID` is Meta's deduplication key: send the same ID from the server (Conversions
+ * API) and Meta counts the event once instead of twice.
+ */
+export function trackFacebookPixelEvent(
+	event: string,
+	params?: Record<string, unknown>,
+	options?: { eventID?: string }
+): void {
 	if (typeof window === 'undefined' || !window.fbq) return;
 
-	if (params) {
+	if (options) {
+		window.fbq('track', event, params ?? {}, options);
+	} else if (params) {
 		window.fbq('track', event, params);
 	} else {
 		window.fbq('track', event);
