@@ -46,16 +46,16 @@ export const COMPANY_DATA = {
 	HOURS: [
 		{
 			DAYS: 'Martes',
-			TIME: '1:00 PM - 9:15 PM',
+			TIME: '2:30 PM - 9:15 PM',
 			SCHEMA_DAYS: ['Tuesday'],
-			OPENS: '13:00',
+			OPENS: '14:30',
 			CLOSES: '21:15'
 		},
 		{
 			DAYS: 'Miércoles',
-			TIME: '2:30 PM - 9:15 PM',
+			TIME: '1:00 PM - 9:15 PM',
 			SCHEMA_DAYS: ['Wednesday'],
-			OPENS: '14:30',
+			OPENS: '13:00',
 			CLOSES: '21:15'
 		},
 		{
