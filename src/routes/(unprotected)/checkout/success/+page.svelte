@@ -75,7 +75,7 @@
 	$effect(() => {
 		// Sin Píxel (pruebas, bloqueador de anuncios): no hace nada ni marca el pedido como reportado.
 		if (!order || order.paymentPending || !window.fbq) return;
-		const key = `meta-purchase-${order._id}`;
+		const key = `meta-purchase-${order.id}`;
 		try {
 			if (localStorage.getItem(key)) return;
 			localStorage.setItem(key, '1');
@@ -85,7 +85,7 @@
 		trackFacebookPixelEvent(
 			'Purchase',
 			{ value: order.amounts.totalMinor / 100, currency: order.currency.toUpperCase() },
-			{ eventID: order._id }
+			{ eventID: order.id }
 		);
 	});
 
